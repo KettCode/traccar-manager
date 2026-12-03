@@ -24,6 +24,7 @@ dependencies:
   share_plus: ^13.3.1
   shared_preferences: ^2.5.5
   shared_preferences_android: ^2.5.3
+  traccar_client_sdk: ^1.1.4
   url_launcher: ^6.3.3
 
 dev_dependencies:
