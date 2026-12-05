@@ -50,12 +50,11 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyAAg2esrXqGG-_6TkPvpIfc3RlC2xFOysA',
-    appId: '1:847296525014:android:ddfd572332cea794',
-    messagingSenderId: '847296525014',
-    projectId: 'traccar-manager-app',
-    databaseURL: 'https://traccar-manager-app.firebaseio.com',
-    storageBucket: 'traccar-manager-app.appspot.com',
+    apiKey: 'AIzaSyDEpvR0gglusqHodiuKCPq95ROqHM_RMZw',
+    appId: '1:389669182539:android:7836ee0511f202c7d081ce',
+    messagingSenderId: '389669182539',
+    projectId: 'trkd---the-urban-hunt',
+    storageBucket: 'trkd---the-urban-hunt.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(

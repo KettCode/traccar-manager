@@ -15,9 +15,13 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_android/shared_preferences_android.dart';
+import 'package:traccar_manager/app_defaults.dart';
+import 'package:traccar_manager/app_identity.dart';
 import 'package:traccar_manager/error_screen.dart';
 import 'package:traccar_manager/main.dart';
 import 'package:traccar_manager/token_store.dart';
+import 'package:traccar_manager/tracking/tracking_screen.dart';
+import 'package:traccar_manager/tracking/tracking_settings.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class MainScreen extends StatefulWidget {
@@ -52,11 +56,19 @@ class _MainScreenState extends State<MainScreen> {
     _initNotifications();
   }
 
-  Future<void> _initAppLinks() async {
-    await _initialized.future;
+  void _initAppLinks() {
     _appLinks = AppLinks();
-    _appLinksSubscription = _appLinks.uriLinkStream.listen((uri) {
-      if (uri.scheme == 'org.traccar.manager') {
+    _appLinksSubscription = _appLinks.uriLinkStream.listen((uri) async {
+      await _initialized.future;
+      if (Platform.isAndroid &&
+          uri.scheme == AppIdentity.traccarClientSetupScheme &&
+          uri.host == 'setup') {
+        await _openTrackingSettings(
+          initialSettings: TrackingSettings.fromSetupUri(uri),
+        );
+        return;
+      }
+      if (uri.scheme == AppIdentity.linkScheme(isAndroid: Platform.isAndroid)) {
         final baseUri = Uri.parse(_getUrl());
         final appPathSegments = [uri.host, ...uri.pathSegments];
         final updatedQueryParameters = Map<String, String>.from(uri.queryParameters);
@@ -82,7 +94,7 @@ class _MainScreenState extends State<MainScreen> {
       final originalRedirect = Uri.parse(uri.queryParameters['redirect_uri']!);
       final redirectSegments = originalRedirect.pathSegments;
       final updatedRedirect = Uri(
-        scheme: 'org.traccar.manager',
+        scheme: AppIdentity.linkScheme(isAndroid: Platform.isAndroid),
         host: redirectSegments.first,
         path: '/${redirectSegments.skip(1).join('/')}',
         queryParameters: originalRedirect.queryParameters.isEmpty ? null : originalRedirect.queryParameters,
@@ -95,6 +107,16 @@ class _MainScreenState extends State<MainScreen> {
     }
   }
 
+  Future<void> _openTrackingSettings({TrackingSettings? initialSettings}) async {
+    final navigator = navigatorKey.currentState;
+    if (navigator == null) return;
+    await navigator.push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => TrackingScreen(initialSettings: initialSettings),
+      ),
+    );
+  }
+
   @override
   void dispose() {
     _appLinksSubscription?.cancel();
@@ -102,8 +124,7 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   String _getUrl() {
-    final url = _preferences.getString(_urlKey) ?? 'https://demo.traccar.org';
-    return url.endsWith('/') ? url.substring(0, url.length - 1) : url;
+    return AppDefaults.managerUrlFor(_preferences.getString(_urlKey));
   }
 
   bool _isDownloadable(Uri uri) {
@@ -170,8 +191,14 @@ class _MainScreenState extends State<MainScreen> {
 
   Future<void> _initNotifications() async {
     await _initialized.future;
+    final notificationApplication = AppIdentity.notificationApplication(
+      isAndroid: Platform.isAndroid,
+    );
     _messaging.onRegistered.listen((installationId) {
-      _controller?.evaluateJavascript(source: "window.updateNotificationToken?.('$installationId')");
+      _controller?.evaluateJavascript(
+        source:
+            "window.updateNotificationToken?.('$installationId', '$notificationApplication')",
+      );
     });
     FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
       final eventId = message.data['eventId'];
@@ -218,6 +245,8 @@ class _MainScreenState extends State<MainScreen> {
         } catch (e) {
           developer.log('Failed to register for notifications', error: e);
         }
+      case 'tracking-settings':
+        await _openTrackingSettings();
       case 'logout':
         await _loginTokenStore.delete();
       case 'download':
@@ -271,6 +300,8 @@ class _MainScreenState extends State<MainScreen> {
         },
       );
     }
+    final nativeApplication =
+        AppIdentity.notificationApplication(isAndroid: Platform.isAndroid);
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
@@ -302,6 +333,7 @@ class _MainScreenState extends State<MainScreen> {
               UserScript(
                 source: '''
                   window.appInterface = {
+                    application: '$nativeApplication',
                     postMessage: function(message) {
                       if (window.flutter_inappwebview && window.flutter_inappwebview.callHandler) {
                         window.flutter_inappwebview.callHandler('appInterface', message);

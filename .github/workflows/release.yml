@@ -87,11 +87,11 @@ jobs:
           script: |
             adb wait-for-device
             adb install -r flutter-apk/app-release.apk
-            adb shell am start -W -n org.traccar.manager/org.traccar.manager.MainActivity
+            adb shell am start -W -n de.trkdgame.app/de.trkdgame.app.MainActivity
             sleep 10
             adb shell screencap -p /sdcard/launch.png
             adb pull /sdcard/launch.png launch.png
-            adb shell pidof org.traccar.manager > /dev/null || { echo "App process not running after launch — crashed."; exit 1; }
+            adb shell pidof de.trkdgame.app > /dev/null || { echo "App process not running after launch — crashed."; exit 1; }
 
       - uses: actions/upload-artifact@v7
         with:
@@ -112,7 +112,7 @@ jobs:
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-          packageName: org.traccar.manager
+          packageName: de.trkdgame.app
           releaseFiles: flutter-apk/app-release.apk
           mappingFile: mapping/release/mapping.txt
           tracks: production

@@ -46,6 +46,7 @@ class _MainAppState extends State<MainApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      title: 'TRKD - The Urban Hunt',
       navigatorKey: navigatorKey,
       scaffoldMessengerKey: messengerKey,
       theme: ThemeData(
@@ -60,7 +61,7 @@ class _MainAppState extends State<MainApp> {
           brightness: Brightness.dark,
         ),
       ),
-      home: MainScreen(),
+      home: const MainScreen(),
       builder: (context, child) {
         final brightness = MediaQuery.of(context).platformBrightness;
         SystemChrome.setSystemUIOverlayStyle(

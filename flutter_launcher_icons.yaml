@@ -1,0 +1,10 @@
+flutter_launcher_icons:
+  android: true
+  # Version 0.14.4 also rewrites unrelated ASSETCATALOG settings in the
+  # Xcode project. After regeneration, restore their original values.
+  ios: true
+  image_path: assets/branding/trkd_icon.png
+  adaptive_icon_background: '#ffffff'
+  adaptive_icon_foreground: assets/branding/trkd_icon.png
+  adaptive_icon_foreground_inset: 16
+  remove_alpha_ios: true
